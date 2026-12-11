@@ -24,7 +24,7 @@ enableEmoji = true
 
 [params]
   author = "CocoBook"
-  description = "記帳技巧、理財觀念與 App 使用教學"
+  description = "記帳技巧、理財觀念與可實際記帳；用免費工具邊看文章邊做。"
   defaultTheme = "auto"
   ShowReadingTime = false
   # Hugo 的閱讀時間以空白斷詞，中文會被低估，故關閉
@@ -39,9 +39,10 @@ enableEmoji = true
   [params.homeInfoParams]
     Title = "CocoBook 記帳筆記"
     Content = """
-分享記帳技巧、理財觀念與 App 使用教學。
+分享記帳技巧、理財觀念與可實際記帳。
 
 從第一筆紀錄開始，慢慢把每個月的錢看清楚。
+可使用免費工具，邊看文章邊試著自己做。
 
 [開始閱讀](/posts/) [相關網站](/sites/)
 """
