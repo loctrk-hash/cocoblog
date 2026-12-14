@@ -142,7 +142,7 @@ VPS 端：
 
 ### 已知但不影響運作
 
-- GSC 的 sitemap 剛提交時可能顯示「無法擷取」，通常 24–48 小時後會自己變成「成功」。實測 Googlebot 與 Mediapartners-Google 抓 `sitemap.xml` 都是 200。
+- GSC 的 sitemap 仍顯示「無法擷取」（2026-12-10 提交、12-14 仍是此狀態，`類型＝未知`、`上次讀取時間` 空白、`探索到的網頁＝0`）。這代表 **Google 沒讀到內容**，不是格式錯誤：12-14 實測 sitemap 回 `200` + `text/xml`、無 `X-Robots-Tag`、XML 合法、48 個 URL 全部 `200`、`robots.txt` 也允許。判讀與處理流程見第 9.6 節。
 - Cloudflare SSL 模式目前是「完整（Full）」，**不是**「完整（嚴格）」。不是 AdSense 必要條件，有看到「配置」按鈕再切即可。
 - `content/404.md` 的 `url: "/404.html"` 是必要的；改掉會讓 404 頁變成 `/404/`。
 - `content/404.md` 已設 `robotsNoIndex: true`，404 頁會輸出 `noindex, nofollow`（PaperMod 原生支援）。
@@ -427,6 +427,8 @@ sudo cp /home/darius/cocobook.conf.new /etc/nginx/sites-available/cocobook \
   && sudo systemctl reload nginx
 ```
 
+> 2026-12-14：`~/cocobook.conf.new` 已同步為 repo 最新版（含「已下架文章 301」與 `gzip_types text/xml`），可直接執行上面步驟 2。
+
 ### 回滾
 
 ```bash
@@ -528,6 +530,35 @@ curl -s https://cocobook.cc/404.html | grep -oiE '<meta[^>]*robots[^>]*>'
 - 搜尋成效開始有曝光：**1–2 週**（且要有實際排名）。
 - 穩定自然流量：**1–3 個月**，取決於內容量與外部連結。
 
+### 9.6 GSC sitemap 顯示「無法擷取」
+
+判讀關鍵：`類型＝未知`、`上次讀取時間` 空白、`探索到的網頁＝0` 代表 **Google 從沒成功讀到內容**，不是「讀到了但有錯」。先分清是「Google 沒來抓」還是「抓了失敗」，看 nginx log（需 sudo，由使用者執行）：
+
+```bash
+# Googlebot 對 sitemap 的請求
+sudo bash -c 'zgrep -hi "googlebot" /var/log/nginx/access.log* | grep -i "sitemap.xml" | tail -20'
+# Googlebot 對本站的所有請求（確認有沒有來過）
+sudo bash -c 'zgrep -hi "googlebot" /var/log/nginx/access.log* | tail -20'
+```
+
+| log 結果 | 意義 | 處理 |
+|---|---|---|
+| 沒有 Googlebot 打 `/sitemap.xml` | 請求沒到 origin，多半是 Cloudflare 那層擋掉 | Cloudflare → Security → **Events** 篩 `Bot = Googlebot`；關閉 **Bot Fight Mode**、確認 **Allow verified bots**、**Under Attack Mode** 沒開、WAF 沒有自訂規則誤擋 |
+| 有 Googlebot 且 `200` | Google 抓得到，只是 GSC 狀態沒更新 | GSC「網站地圖」把 `https://cocobook.cc/sitemap.xml` 刪掉再重新加入（觸發重抓），等 24–72 小時 |
+| 有 Googlebot 但 `4xx/5xx` | 抓取當下 origin 出錯（多半剛好部署中） | 看 `sudo tail -50 /var/log/nginx/error.log`；再回 GSC 重新提交 |
+
+補充：
+
+- 重新提交**一次**就好，不要反覆刪除重送。
+- 也可用 GSC「網址審查」貼 sitemap 網址 →「測試線上網址」，確認 Google 這一側拿到 200。
+- 即使 sitemap 顯示失敗，Google 仍會靠內部連結收錄；去「索引 → 頁面」看文章是否已「已建立索引」，那才是流量關鍵。
+- 本機自查（不用 sudo）：
+  ```bash
+  curl -s -o /dev/null -w '%{http_code} %{content_type}\n' \
+    -A 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' \
+    https://cocobook.cc/sitemap.xml
+  ```
+
 ---
 
 ## 10. 疑難排解
@@ -555,15 +586,11 @@ hugo version   # 需要 ≥ 0.158 extended
 
 ### GSC sitemap 顯示「無法擷取」
 
-先等 24–48 小時，不要反覆刪除重送。可用 Googlebot UA 自查：
+先分清「Google 沒來抓」還是「抓了失敗」，完整判讀表與 log 指令見 **9.6 節**。重點：
 
-```bash
-curl -s -o /dev/null -w '%{http_code} %{content_type}\n' \
-  -A 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' \
-  https://cocobook.cc/sitemap.xml
-```
-
-若是 200 且 `text/xml`，代表 Google 抓得到，只是 GSC 狀態還沒更新。
+1. 用 Googlebot UA curl `sitemap.xml`（200 + `text/xml` 只是基本條件，不代表 Google 那側沒被擋）。
+2. `sudo zgrep -hi googlebot /var/log/nginx/access.log*` 看 Googlebot 有沒有打到 `/sitemap.xml`。
+3. log 有 200 → GSC 刪掉再重新提交一次，等 24–72 小時；log 沒有 → 查 Cloudflare Security Events；log 有 5xx → 看 `error.log` 與部署時間。
 
 ### 文章網址變成中文
 
@@ -608,5 +635,7 @@ git push origin main
 1. **AdSense（low value 改善）**：2026-12-11 未通過（low value content），勿立即原樣重送。已完成 About 改寫、`financial-freedom-intro` 下架；待辦為挑 4–6 篇最短文章加厚獨特價值、必要時補 2–4 篇高品質原創。等 2–4 週並確認 GSC 收錄後再重新送審。通過後建立廣告單元填入 `articleBottomSlot`（依第 4 節「廣告版位」）。
 2. **寫文章**：目前 25 篇，已超過原設定門檻。理財觀念 7 篇已全部完成；可等通知寫「記帳故事」S1～S3（先 `draft: true`），或等 App 教學 #28～#29 的截圖與 review。
 3. **App 教學素材**：需要使用者提供 CocoBook App 的實際畫面與操作流程（截圖最好），才能寫出準確教學。
-4. （選配）Cloudflare SSL 改「完整（嚴格）」。
-5. （選配）GSC 觀察「索引 → 頁面」，確認文章陸續被收錄（檢查步驟見第 9 節）。
+4. **GSC sitemap 重新提交**：先依 9.6 節判讀（nginx log + Cloudflare Security Events），再到 GSC「網站地圖」把 `https://cocobook.cc/sitemap.xml` 刪掉再加回，觸發重抓，等 24–72 小時。
+5. **Nginx 設定待套用**：`deploy/nginx/cocobook.conf` 比 VPS 上的多兩段（已下架文章的 301、`gzip_types` 加 `text/xml`），已同步到 VPS `~/cocobook.conf.new`；套用與回滾指令見第 7 節。套用後可刪 `static/posts/financial-freedom-intro/`、`static/posts/milestone-1-see-the-truth/` 兩組 meta-refresh 檔（`location ~` 的 301 會先命中）。
+6. （選配）Cloudflare SSL 改「完整（嚴格）」。
+7. （選配）GSC 觀察「索引 → 頁面」，確認文章陸續被收錄（檢查步驟見第 9 節）。
