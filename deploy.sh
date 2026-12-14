@@ -10,7 +10,8 @@ if ! command -v hugo >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "==> 建置（hugo --minify）"
+echo "==> 建置（先清空 public，避免已下架頁面殘留）"
+rm -rf public
 hugo --minify --cleanDestinationDir
 
 echo "==> 同步到 ${REMOTE}:${DEST}"
