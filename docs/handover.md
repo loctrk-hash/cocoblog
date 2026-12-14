@@ -161,6 +161,7 @@ VPS 端：
 | `mainSections` | `["posts"]` | 首頁只列文章，不列 about/privacy |
 | 404 | `content/404.md` + `layout: "notfound"` | `layout: "404"` 是保留字，會被忽略 |
 | robots | `layouts/robots.txt` | 禁止 `/static/`、`/webhook`，並宣告 sitemap |
+| 真實 IP | Nginx `set_real_ip_from`（Cloudflare 網段）+ `real_ip_header CF-Connecting-IP` | 沒這段時 access.log 只看得到 Cloudflare 邊緣 IP，無法分辨真 Googlebot（`66.249.x`）與偽造 UA 的掃描器 |
 | 靜態快取 | Nginx `expires 30d` | CSS/JS/圖片；HTML 不快取，改版立即生效 |
 
 其他既有設定：`ShowShareButtons = true`、`ShowBreadCrumbs = true`、`ShowPostNavLinks = true`、`ShowCodeCopyButtons = true`、`enableRobotsTXT = true`。
@@ -547,6 +548,20 @@ sudo bash -c 'zgrep -hi "googlebot" /var/log/nginx/access.log* | tail -20'
 | 有 Googlebot 且 `200` | Google 抓得到，只是 GSC 狀態沒更新 | GSC「網站地圖」把 `https://cocobook.cc/sitemap.xml` 刪掉再重新加入（觸發重抓），等 24–72 小時 |
 | 有 Googlebot 但 `4xx/5xx` | 抓取當下 origin 出錯（多半剛好部署中） | 看 `sudo tail -50 /var/log/nginx/error.log`；再回 GSC 重新提交 |
 
+2026-12-14 起 Nginx 設定了 Cloudflare `real_ip`，套用後 access.log 第一欄會是真實訪客 IP：
+
+- `66.249.x.x`、`66.102.x.x` 等 = **真 Googlebot**（Google 官方網段）。
+- Cloudflare 邊緣 IP（`172.x`、`104.x`、`162.x`）但 UA 寫 Googlebot = **偽造 UA**（掃描器），不要當成 Google 來過。
+
+```bash
+# 只看真 Googlebot
+sudo grep -h '^66\.249\.' /var/log/nginx/access.log /var/log/nginx/access.log.1
+# 真 Googlebot 且打 sitemap
+sudo bash -c 'zgrep -h "^66\.249\." /var/log/nginx/access.log* | grep -i sitemap.xml'
+```
+
+判讀補充（2026-12-14）：GSC「測試線上網址」抓 sitemap 回 `200`，代表 Google 的網路到得了本站；但同期 **沒有任何真 Googlebot（`66.249.x`）** 打 `/sitemap.xml`，且 12/7 之後也沒再看過 Googlebot 爬文章頁，但偽造 Googlebot UA 的掃描器卻能拿到 `200`。這種「假 Googlebot 過、真 Googlebot 不過」的組合，最像是 Cloudflare 對 **verified bot** 的處理（例：Super Bot Fight Mode 關掉 Allow verified bots、或 Bot Fight Mode）所致，優先查 Security → Events 與 Security → Bots 的設定。
+
 補充：
 
 - 重新提交**一次**就好，不要反覆刪除重送。
@@ -636,6 +651,6 @@ git push origin main
 2. **寫文章**：目前 25 篇，已超過原設定門檻。理財觀念 7 篇已全部完成；可等通知寫「記帳故事」S1～S3（先 `draft: true`），或等 App 教學 #28～#29 的截圖與 review。
 3. **App 教學素材**：需要使用者提供 CocoBook App 的實際畫面與操作流程（截圖最好），才能寫出準確教學。
 4. **GSC sitemap 重新提交**：先依 9.6 節判讀（nginx log + Cloudflare Security Events），再到 GSC「網站地圖」把 `https://cocobook.cc/sitemap.xml` 刪掉再加回，觸發重抓，等 24–72 小時。
-5. **Nginx 設定待套用**：`deploy/nginx/cocobook.conf` 比 VPS 上的多兩段（已下架文章的 301、`gzip_types` 加 `text/xml`），已同步到 VPS `~/cocobook.conf.new`；套用與回滾指令見第 7 節。套用後可刪 `static/posts/financial-freedom-intro/`、`static/posts/milestone-1-see-the-truth/` 兩組 meta-refresh 檔（`location ~` 的 301 會先命中）。
+5. **Nginx 設定待套用**：`deploy/nginx/cocobook.conf` 比 VPS 上的多三段（已下架文章的 301、`gzip_types` 加 `text/xml`、Cloudflare `real_ip`），已同步到 VPS `~/cocobook.conf.new`（md5 `e3670b2fb629f1eefc065a27bd62b0b6`）；套用與回滾指令見第 7 節。套用後可刪 `static/posts/financial-freedom-intro/`、`static/posts/milestone-1-see-the-truth/` 兩組 meta-refresh 檔（`location ~` 的 301 會先命中）。
 6. （選配）Cloudflare SSL 改「完整（嚴格）」。
 7. （選配）GSC 觀察「索引 → 頁面」，確認文章陸續被收錄（檢查步驟見第 9 節）。
