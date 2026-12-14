@@ -306,7 +306,7 @@ TocOpen: false
 
 規則：
 
-- `categories` **只能使用** `記帳技巧`、`理財觀念`、`App 教學` 三者之一（錯字會多出分類頁）。
+- `categories` **只能使用** `記帳技巧`、`理財觀念`、`App 教學`、`記帳範例`、`記帳故事` 之一（錯字會多出分類頁）。
 - `date` 用 `+08:00`；建議排在未來或當天，維持穩定發文節奏。
 - `<!--more-->` 之前是首頁摘要，建議 2–4 段；沒有這個標記時 Hugo 會自動截斷。
 - 草稿用 `draft: true`：本機 `hugo server -D` 看得到，`./deploy.sh` 不會輸出。
@@ -365,6 +365,28 @@ git push origin main
 - 全站共用：放 `static/images/`，文章寫 `![說明](/images/檔名.jpg)`。
 - 單篇專屬：改成 page bundle（`content/posts/<slug>/index.md` + 圖片），文章寫 `![說明](檔名.jpg)`。
 - 建議壓縮到寬度 1200px 以內，並填 alt 文字（SEO 與無障礙）。
+
+### 已排程草稿（2026-12-14 建立，勿提前部署）
+
+以下三篇已完稿並 commit，front matter 為 `draft: true` + 未來日期。**當天或之後**再把 `draft` 改成 `false` 並部署；若提前發布，必須同步把 `date` 改成部署當天，避免 `buildFuture=false` 造成 404。三篇不要同日上線。
+
+| 預定日 | slug | 分類 | 圖數 |
+|---|---|---|---|
+| 2026-12-19 | `company-subsidy-case` | 記帳範例 | 6 |
+| 2026-12-24 | `family-expense-merge` | 記帳範例 | 7 |
+| 2026-12-30 | `family-category-split` | 記帳範例 | 5 |
+
+當天執行：
+
+```bash
+cd /home/darius/vscode_prj/cocoblog
+# 1) 只改當天那篇（以 12/19 為例）
+sed -i 's/^draft: true/draft: false/' content/posts/company-subsidy-case/index.md
+# 2) 部署與驗證
+./deploy.sh
+curl -s -o /dev/null -w '%{http_code}\n' https://cocobook.cc/posts/company-subsidy-case/
+# 3) 更新 docs/content-roadmap.md（E3～E5 改 ✅、加發布紀錄）與 docs/handover.md 全站篇數，再 commit
+```
 
 ---
 
