@@ -374,9 +374,9 @@ git push origin main
 
 | 預定日 | slug | 分類 | 圖數 |
 |---|---|---|---|
-| 2026-12-19 | `company-subsidy-case` | 記帳範例 | 6 |
-| 2026-12-24 | `family-expense-merge` | 記帳範例 | 7 |
-| 2026-12-30 | `family-category-split` | 記帳範例 | 5 |
+| 2026-12-18 | `family-expense-merge` | 記帳範例 | 7 |
+| 2026-12-21 | `family-category-split` | 記帳範例 | 5 |
+| 2026-12-26 | `company-subsidy-case` | 記帳範例 | 6 |
 
 當天執行：
 
