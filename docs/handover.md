@@ -131,8 +131,8 @@ VPS 端：
 新增類別 **`記帳故事`**，目前只有大綱，**沒有建立任何檔案**：
 
 - `content/posts/benefits-of-tracking.md` — 記帳的好處：從混亂到清晰，掌握生活的主導權（S1，改編舊 LINE DM 主題文）
-- `content/posts/xiaoming-travel-fund.md` — 小明的旅行基金：把「想出國」變成每個月的進度（S2，故事一）
-- `content/posts/first-year-journey.md` — 小明的第一年：從記帳新手到年度回顧（S3，故事二＋7 篇技巧整合）
+- `content/posts/guojing-travel-fund.md` — 郭靖的旅行基金：把「想出國」變成每個月的進度（S2，故事一，草稿未建立）
+- `content/posts/guojing-first-year.md` — 郭靖的第一年：從記帳新手到年度回顧（S3，故事二＋7 篇技巧整合，草稿未建立）
 
 這三篇等使用者通知才建立 `draft: true` 草稿，完成後仍不部署；等再次通知「慢慢發」才逐篇改 `draft: false`、部署、更新完成數與發布紀錄。
 
@@ -218,7 +218,7 @@ VPS 端：
   - 9 篇合計 16,839→24,225 中文字（+7,386），圖仍 64 張、全部保留非空 `alt` 與「畫面為示範資料」caption；未新增任何虛構數字。逐篇 commit：`2671dd2` `1b5256e` `aa793f2` `0dc49a4` `49f8d78` `8b34df5` `afbf47b` `67af28d` `c425951`；9 篇線上皆 200。
 - App 教學 #26 `keep-your-account` 已於 2026-11-24 發布，素材為 `/tmp/c7/1.png`～`8.png` 與 `10.png`（無 9.png），共 9 張並縮至寬 1200px。登入頁按鈕原名為「顯示現行的訪客帳號」「回復訪客帳號」「改變訪客帳號」；主畫面頂端為「訪客帳號／LINE 名稱、到期日、綁定 LINE、登出」。使用者明確指示：**到期日機制不解釋**（訪客帳號到期日其實是建立前一天、建立當天就過期，但對讀者無行動價值）；「改變訪客帳號」是切換入口、非保存步驟；綁定 LINE 後只能用 LINE 登入；guest_ 字串遺失就無法找回原本紀錄。文章不承諾備份或匯出。
 - App 教學 #27 `budget-setup` 已於 2026-11-29 發布，素材為 `/tmp/c8/1.png`～`3.png`，共 3 張並縮至寬 1200px。使用者 review 確認：**「預算設定」與「預算檢查」是兩個獨立入口**（都在主畫面功能總覽）；「查看預算表」的「選擇類型」顯示「支出」；填寫預算表**沒有「儲存／確定」按鈕，按「完成」才會儲存**；圖 3 右側「回主選單」可返回主頁。文章不解說到期日、不提綁定 LINE 與練習資料（與預算無關）。`N/A` 的成因是分母為 0，不是沒花錢。
-- 新類別「記帳故事」S1～S3 由舊 LINE Bot 文案改編，但**不是銷售頁**。主角統一叫**小明**（不用小芳、小名、aa）；工具稱呼統一「CocoBook 記帳（網頁版）」。不沿用舊 DM1～DM3 圖片（含 Cocobot 品牌與下載字樣），移除 LINE 好友連結；全系列唯一對外連結是結尾 CTA `https://cocoweb.cocobook.cc/`。S3 用純文字提到 7 篇記帳技巧標題，不加超連結。三篇先寫 `draft: true`，等使用者通知才逐篇發布。
+- 新類別「記帳故事」S1～S3 由舊 LINE Bot 文案改編，但**不是銷售頁**。主角統一叫**郭靖**（取自金庸小說；不用小芳、小名、aa）；工具稱呼統一「CocoBook 記帳（網頁版）」。不沿用舊 DM1～DM3 圖片（含 Cocobot 品牌與下載字樣），移除 LINE 好友連結；全系列唯一對外連結是結尾 CTA `https://cocoweb.cocobook.cc/`。S3 用純文字提到 7 篇記帳技巧標題，不加超連結。三篇先寫 `draft: true`，等使用者通知才逐篇發布。
 - 2026-12-12 發布新分類「記帳範例」首篇 `group-trip-expense-case`（`/posts/group-trip-expense-case/`）：〈臨時團遊怎麼記帳：10 人兩天一夜，34,140 元花在哪〉。素材 `/tmp/c10` 共 10 張（1～5、4a/4b/4c、6a/6b/6c）；一般截圖縮至寬 1200，Excel 三張（3840×1082）先用 PIL 自動裁掉功能區與右側空白再縮至 1200，裁切後 OCR 可讀。示範案例：王小明主揪 10 人團遊、2026/11/29～11/30、每人預收 4,000；收入 9 筆 36,000、支出 16 筆 34,140、結餘 1,860。流程：自訂分類→收入→支出→日期／類別／類別日期三種彙總→每日花費圖→Excel 結算→註記→給團員。重點分析：**1,860 是「已收−已付」的現金餘額，不是每人退款**；10 人均攤每人 3,414、已繳退 586、未繳直接補 3,414（36,000＋3,414−34,140＝5,274＝586×9）。依使用者指示**未加反思段、未加參考來源、未繳者完全不具名**。線上文章與分類頁均 200、10 張圖 200。commit `9eba561`。
 - 2026-12-13 部署、頁面發布日 2026-12-14：「記帳範例」第 2 篇 `renovation-expense-case`（`/posts/renovation-expense-case/`）：〈裝修的一次性支出怎麼記：從專案預算到驗收尾款〉。案例為 20 坪、約 30 年中古屋，2026/06 簽約～2026/11 入住；使用者指定 guest 帳號 `guest_reno_7Kq2mZ9vT4xR8pLw`（效期 2027-12-31），15 類、30 筆，預算 1,800,000（含預備金 50,000）、實際 1,901,000、超支 101,000（5.6%）。因自訂查詢上限 40 天，文章以「月彙總看全案、明細抓 9/1–10/10（10 筆、730,000）」如實說明限制；保留款以可驗證的工程款 1,531,000（拆除到燈具窗簾）計，5%＝76,550、10%＝153,100。6 張圖：自訂分類、Excel 預算 vs 實際、月別長條圖、Excel 累積支出、查詢明細、Excel 結算；Excel 由 openpyxl 產出 `/tmp/opencode/renovation-case.xlsx`，網頁截圖以 Playwright 產生，Excel 截圖取自使用者並裁白邊，全部 OCR 驗證。依指示未加反思段、未加參考來源、不具名真實人物；使用 cocoweb 自訂類別輔助記帳。線上文章／分類頁／6 張圖均 200。commit `c985031`、日期修正 `7d61a57`→`65664e9`（頁面發布日最終為 2026-12-14）。
 - 2026-12-14 下架 `financial-freedom-intro`（`draft: true`，檔案保留，待財務自由系列補寫後再發布）。原因：該篇只是系列導讀，內含指向從未存在的 `/posts/milestone-1-see-the-truth/` 連結，線上 404 且被 GSC 回報；內容空洞也不利 AdSense。Hugo 的 `--cleanDestinationDir` **不會清掉已移除頁面的舊產物**，故 `deploy.sh` 改為建置前先 `rm -rf public`。另於 `deploy/nginx/cocobook.conf` 加入 301：`/posts/financial-freedom-intro/`、`/posts/milestone-1-see-the-truth/` → `/posts/`，避免 GSC 持續回報 404；**日後重新發布時要移除對應 slug 的 301 規則**。因 VPS 的 sudo 需要使用者密碼、nginx 設定尚未套用，先放 `static/posts/financial-freedom-intro/index.html` 與 `static/posts/milestone-1-see-the-truth/index.html` 作為 meta-refresh 轉址（`noindex, follow` + canonical 指向 `/posts/`）。nginx 301 套用後，這兩組 static 檔即被 `location ~` 蓋過，可刪除；重新發布該篇時務必一併刪除。全站篇數 26 → 25。
@@ -646,7 +646,7 @@ git push origin main
 ## 12. 待辦（依優先序）
 
 1. **AdSense（low value 改善）**：2026-12-11 未通過（low value content），勿立即原樣重送。已完成 About 改寫、`financial-freedom-intro` 下架；待辦為挑 4–6 篇最短文章加厚獨特價值、必要時補 2–4 篇高品質原創。等 2–4 週並確認 GSC 收錄後再重新送審。通過後建立廣告單元填入 `articleBottomSlot`（依第 4 節「廣告版位」）。
-2. **寫文章**：目前 25 篇，已超過原設定門檻。理財觀念 7 篇已全部完成；可等通知寫「記帳故事」S1～S3（先 `draft: true`），或等 App 教學 #28～#29 的截圖與 review。
+2. **寫文章**：目前 27 篇，已超過原設定門檻。理財觀念 7 篇已全部完成；可等通知寫「記帳故事」S1～S3（先 `draft: true`）。App 教學 #28～#30 已由記帳範例 E1～E5 替代，已移除。
 3. **App 教學素材**：需要使用者提供 CocoBook App 的實際畫面與操作流程（截圖最好），才能寫出準確教學。
 4. **GSC sitemap 重新提交**：先依 9.6 節判讀（nginx log + Cloudflare Security Events），再到 GSC「網站地圖」把 `https://cocobook.cc/sitemap.xml` 刪掉再加回，觸發重抓，等 24–72 小時。
 5. **Nginx 設定待套用**：`deploy/nginx/cocobook.conf` 比 VPS 上的多三段（已下架文章的 301、`gzip_types` 加 `text/xml`、Cloudflare `real_ip`），已同步到 VPS `~/cocobook.conf.new`（md5 `e3670b2fb629f1eefc065a27bd62b0b6`）；套用與回滾指令見第 7 節。套用後可刪 `static/posts/financial-freedom-intro/`、`static/posts/milestone-1-see-the-truth/` 兩組 meta-refresh 檔（`location ~` 的 301 會先命中）。
