@@ -368,24 +368,24 @@ git push origin main
 - 單篇專屬：改成 page bundle（`content/posts/<slug>/index.md` + 圖片），文章寫 `![說明](檔名.jpg)`。
 - 建議壓縮到寬度 1200px 以內，並填 alt 文字（SEO 與無障礙）。
 
-### 已排程草稿（2026-12-14 建立，勿提前部署）
+### 已排程草稿（記帳故事 S1～S3，勿提前部署）
 
-以下三篇已完稿並 commit，front matter 為 `draft: true` + 未來日期。**當天或之後**再把 `draft` 改成 `false` 並部署；若提前發布，必須同步把 `date` 改成部署當天，避免 `buildFuture=false` 造成 404。三篇不要同日上線。
+E3～E5 已全數發布。目前剩三篇記帳故事草稿已完稿並 commit，front matter 為 `draft: true` + 未來日期。**當天或之後**再把 `draft` 改成 `false` 並部署；若提前發布，必須同步把 `date` 改成部署當天，避免 `buildFuture=false` 造成 404。不要同日上線。
 
-| 預定日 | slug | 分類 | 圖數 |
-|---|---|---|---|
-| 2026-12-26 | `company-subsidy-case` | 記帳範例 | 6 |
+| 預定日 | slug | 分類 |
+|---|---|---|
+| 2027-01-02 | `benefits-of-tracking` | 記帳故事 |
+| 2027-01-09 | `guojing-travel-fund` | 記帳故事 |
+| 2027-01-16 | `guojing-first-year` | 記帳故事 |
 
-當天執行：
+當天執行（以 S1 為例）：
 
 ```bash
 cd /home/darius/vscode_prj/cocoblog
-# 1) 只改當天那篇（以 12/19 為例）
-sed -i 's/^draft: true/draft: false/' content/posts/company-subsidy-case/index.md
-# 2) 部署與驗證
+sed -i 's/^draft: true/draft: false/' content/posts/benefits-of-tracking/index.md
 ./deploy.sh
-curl -s -o /dev/null -w '%{http_code}\n' https://cocobook.cc/posts/company-subsidy-case/
-# 3) 更新 docs/content-roadmap.md（E3～E5 改 ✅、加發布紀錄）與 docs/handover.md 全站篇數，再 commit
+curl -s -o /dev/null -w '%{http_code}\n' https://cocobook.cc/posts/benefits-of-tracking/
+# 更新 docs/content-roadmap.md（該篇改 ✅、加發布紀錄）與本檔篇數，再 commit
 ```
 
 ---
@@ -646,7 +646,7 @@ git push origin main
 ## 12. 待辦（依優先序）
 
 1. **AdSense（low value 改善）**：2026-12-11 未通過（low value content），勿立即原樣重送。已完成 About 改寫、`financial-freedom-intro` 下架；待辦為挑 4–6 篇最短文章加厚獨特價值、必要時補 2–4 篇高品質原創。等 2–4 週並確認 GSC 收錄後再重新送審。通過後建立廣告單元填入 `articleBottomSlot`（依第 4 節「廣告版位」）。
-2. **寫文章**：目前 27 篇，已超過原設定門檻。理財觀念 7 篇已全部完成；可等通知寫「記帳故事」S1～S3（先 `draft: true`）。App 教學 #28～#30 已由記帳範例 E1～E5 替代，已移除。
+2. **寫文章**：目前 28 篇，已超過原設定門檻。理財觀念 7 篇已全部完成；記帳故事 S1～S3 草稿已寫好、待 review 與依排程上線。App 教學 #28～#30 已由記帳範例 E1～E5 替代，已移除。
 3. **App 教學素材**：需要使用者提供 CocoBook App 的實際畫面與操作流程（截圖最好），才能寫出準確教學。
 4. **GSC sitemap 重新提交**：先依 9.6 節判讀（nginx log + Cloudflare Security Events），再到 GSC「網站地圖」把 `https://cocobook.cc/sitemap.xml` 刪掉再加回，觸發重抓，等 24–72 小時。
 5. **Nginx 設定待套用**：`deploy/nginx/cocobook.conf` 比 VPS 上的多三段（已下架文章的 301、`gzip_types` 加 `text/xml`、Cloudflare `real_ip`），已同步到 VPS `~/cocobook.conf.new`（md5 `e3670b2fb629f1eefc065a27bd62b0b6`）；套用與回滾指令見第 7 節。套用後可刪 `static/posts/financial-freedom-intro/`、`static/posts/milestone-1-see-the-truth/` 兩組 meta-refresh 檔（`location ~` 的 301 會先命中）。
